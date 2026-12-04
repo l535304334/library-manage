@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace必须和BookMapper接口的全限定类名完全一致 -->
+<mapper namespace="com.ncu.library.mapper.BookMapper">
+
+    <!-- 1. 添加图书（返回自增主键） -->
+    <insert id="addBook" parameterType="Book" useGeneratedKeys="true" keyProperty="bookId">
+        INSERT INTO book (book_name, author, price, publisher, publish_time)
+        VALUES (#{bookName}, #{author}, #{price}, #{publisher}, #{publishTime})
+    </insert>
+
+    <!-- 2. 修改图书（动态SQL，只修改传了值的字段） -->
+    <update id="updateBook" parameterType="Book">
+        UPDATE book
+        <set>
+            <if test="bookName != null and bookName != ''">book_name = #{bookName},</if>
+            <if test="author != null and author != ''">author = #{author},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="publisher != null and publisher != ''">publisher = #{publisher},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+        </set>
+        WHERE book_id = #{bookId}
+    </update>
+
+    <!-- 3. 根据ID删除图书 -->
+    <delete id="deleteBookById" parameterType="Integer">
+        DELETE FROM book WHERE book_id = #{bookId}
+    </delete>
+
+    <!-- 4. 查询全部图书 -->
+    <select id="selectAllBooks" resultType="Book">
+        SELECT * FROM book
+    </select>
+
+    <!-- 5. 多条件动态查询（实验核心要求，传什么条件就按什么查） -->
+    <select id="selectBooksByCondition" parameterType="Book" resultType="Book">
+        SELECT * FROM book
+        <where>
+            <if test="bookName != null and bookName != ''">
+                book_name LIKE CONCAT('%', #{bookName}, '%')
+            </if>
+            <if test="author != null and author != ''">
+                AND author LIKE CONCAT('%', #{author}, '%')
+            </if>
+            <if test="publisher != null and publisher != ''">
+                AND publisher LIKE CONCAT('%', #{publisher}, '%')
+            </if>
+            <if test="price != null">
+                AND price >= #{price}
+            </if>
+        </where>
+    </select>
+
+</mapper>

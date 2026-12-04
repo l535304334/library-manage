@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>图书管理系统-图书列表</title>
+    <style>
+        * {margin: 0;padding: 0;box-sizing: border-box;font-family: 微软雅黑, sans-serif;}
+        body {padding: 30px;background-color: #f5f5f5;}
+        h1 {text-align: center;color: #333;margin-bottom: 20px;}
+        .search-box {margin-bottom: 20px;text-align: center;}
+        .search-box input {padding: 8px 12px;width: 200px;margin: 0 10px;border: 1px solid #ccc;border-radius: 4px;}
+        .search-box button {padding: 8px 20px;background-color: #2c3e50;color: white;border: none;border-radius: 4px;cursor: pointer;}
+        table {width: 100%;border-collapse: collapse;background: white;box-shadow: 0 2px 10px rgba(0,0,0,0.1);border-radius: 8px;overflow: hidden;}
+        thead {background-color: #2c3e50;color: white;}
+        th,td {padding: 15px;text-align: center;}
+        tbody tr {border-bottom: 1px solid #eee;}
+        tbody tr:hover {background-color: #f8f9fa;}
+        tbody tr:last-child {border-bottom: none;}
+    </style>
+</head>
+<body>
+<div id="app">
+    <h1>图书信息列表</h1>
+    <!-- 搜索区域 -->
+    <div class="search-box">
+        <input type="text" v-model="searchParams.bookName" placeholder="请输入图书名">
+        <input type="text" v-model="searchParams.author" placeholder="请输入作者">
+        <button @click="search">查询</button>
+        <button @click="getAllBooks">重置</button>
+    </div>
+    <!-- 图书表格 -->
+    <table>
+        <thead>
+        <tr>
+            <th>图书号</th>
+            <th>图书名</th>
+            <th>作者</th>
+            <th>价格(元)</th>
+            <th>出版社</th>
+            <th>出版时间</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr v-for="book in bookList" :key="book.bookId">
+            <td>{{book.bookId}}</td>
+            <td>{{book.bookName}}</td>
+            <td>{{book.author}}</td>
+            <td>{{book.price}}</td>
+            <td>{{book.publisher}}</td>
+            <td>{{book.publishTime}}</td>
+        </tr>
+        <tr v-if="bookList.length === 0">
+            <td colspan="6">暂无图书数据</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+<!-- 引入axios -->
+<script src="js/axios.min.js"></script>
+<script type="module">
+    import { createApp } from './js/vue.esm-browser.js'
+    createApp({
+        data() {
+            return {
+                bookList: [],
+                searchParams: {
+                    bookName: '',
+                    author: ''
+                }
+            }
+        },
+        methods: {
+            // 查询全部图书
+            async getAllBooks() {
+                const result = await axios.get('/book/list');
+                if (result.data.code === 200) {
+                    this.bookList = result.data.data;
+                } else {
+                    alert(result.data.msg);
+                }
+            },
+            // 条件查询
+            async search(){
+                const result = await axios.get('/book/condition', {
+                    params: this.searchParams
+                });
+                if (result.data.code === 200) {
+                    this.bookList = result.data.data;
+                } else {
+                    alert(result.data.msg);
+                }
+            }
+        },
+        mounted() {
+            this.getAllBooks();
+        }
+    }).mount('#app')
+</script>
+</body>
+</html>
