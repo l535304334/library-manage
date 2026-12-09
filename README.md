@@ -19,6 +19,24 @@
 - `GET /page/table` 返回服务端渲染的图书表格页
 - `GET /user.html` 提供基于本地 Vue/Axios 的前端示例页
 
+## 系统架构
+
+```text
+Vue 3 + Element Plus (Vite, :5173) ──/book 代理──▶ Spring Boot (:8080)
+                                                       │
+                                    BookController / BookPageController
+                                                       │
+                                                BookService
+                                                       │
+                                          BookMapper (XML, MyBatis)
+                                                       │
+                                              MySQL 8 `library`
+```
+
+- 后端同时提供 REST 接口（`/book/**`）、服务端表格页（`/page/table`）和静态示例页（`/user.html`）。
+- 前端开发期通过 Vite 将 `/book` 代理到 `8080`；后端未引入 Spring Security，无鉴权。
+- 项目为单表 CRUD 示例，`book` 表结构与 `Book` 实体、`BookMapper.xml` 一一对应。
+
 ## 目录结构
 
 ```text
@@ -39,7 +57,7 @@ library-manage-frontend/  # Vue 3 + Element Plus 前端
 
 ## 数据库准备
 
-项目提供参考建表脚本 [src/main/resources/schema.sql](src/main/resources/schema.sql)（根据 Book 实体与 Mapper 整理，未在原开发库执行验证）：
+项目提供参考建表脚本 [src/main/resources/schema.sql](src/main/resources/schema.sql)（根据 Book 实体与 Mapper 整理，2026-12-09 已在隔离 MySQL 8.0.42 上执行验证，未在原开发库执行）：
 
 ```bash
 mysql -u root -p < src/main/resources/schema.sql
@@ -56,7 +74,7 @@ mysql -u root -p < src/main/resources/schema.sql
 | `publisher` | VARCHAR | 出版社，非空 |
 | `publish_time` | DATE / DATETIME | 出版时间 |
 
-> 以上字段说明与 `schema.sql` 一致；脚本为参考实现，请在隔离库验证后再用于其他环境。
+> 以上字段说明与 `schema.sql` 一致；脚本已在隔离 MySQL 8.0.42 上执行验证，用于其他环境前请再复核。
 
 ## 配置与启动
 
@@ -94,12 +112,12 @@ npm ci
 npm run build
 ```
 
-本次维护分支实测：后端 `mvn compile` 通过；前端 `npm ci` 与 `npm run build` 通过。后端测试因本机未启动 MySQL 未执行。
+本次维护分支实测（2026-12-09）：`schema.sql` 在隔离 MySQL 8.0.42 上执行成功；后端启动、`/book` 基础 CRUD、`/page/table`、`/user.html` 验证通过；前端 `npm ci` 与 `npm run build` 通过。后端 `LibraryManageApplicationTests`（上下文加载）未单独执行。
 
 ## 安全说明与已知限制
 
 - 项目没有引入 Spring Security，接口无鉴权，仅适合本地课程演示，不应直接部署到公网。
-- `schema.sql` 为参考建表脚本，根据实体与 Mapper 整理，未在原开发库执行验证。
+- `schema.sql` 为参考建表脚本，已在隔离 MySQL 8.0.42 上执行验证，未在原开发库执行。
 - 真实数据库口令只存在于本地 `application.yml`（已被 `.gitignore` 排除），仓库只提供 `application-example.yml`。
 - 前端依赖与静态资源均为公开库文件，不含个人信息。
 
@@ -107,5 +125,9 @@ npm run build
 
 - 恢复此前被过度剔除的文件：`mvnw`、`mvnw.cmd`、`.mvn/wrapper/maven-wrapper.properties`、`static/js/axios.min.js`、`static/js/vue.esm-browser.js`，修复 `user.html` 引用缺失资源导致页面不可用的问题。
 - 新增 `README.md` 与 `application-example.yml`；`.gitignore` 增加示例配置例外。
-- 新增 `src/main/resources/schema.sql` 参考建表脚本（未在原库执行验证）。
-- 未修改业务代码，未升级依赖大版本，未提交或推送远程。
+- 新增 `src/main/resources/schema.sql` 参考建表脚本，并在隔离 MySQL 8.0.42 上执行验证。
+- 未修改业务代码，未升级依赖大版本；维护分支已推送到远端。
+
+## 许可证
+
+本仓库暂未提供 `LICENSE` 文件，默认保留所有权利（All Rights Reserved）。未经作者许可，不得复制、分发或用于商业用途；本项目仅适合课程展示与本地演示，不应表述为可直接部署的生产级系统。许可证策略待作者最终确认。
