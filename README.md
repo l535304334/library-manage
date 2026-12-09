@@ -39,7 +39,13 @@ library-manage-frontend/  # Vue 3 + Element Plus 前端
 
 ## 数据库准备
 
-项目**未附带建表 SQL**。请先创建数据库（默认库名 `library`，字符集 `utf8mb4`），并创建 `book` 表。表字段与实体、Mapper 对应如下：
+项目提供参考建表脚本 [src/main/resources/schema.sql](src/main/resources/schema.sql)（根据 Book 实体与 Mapper 整理，未在原开发库执行验证）：
+
+```bash
+mysql -u root -p < src/main/resources/schema.sql
+```
+
+脚本会创建 `library` 数据库与 `book` 表。字段与实体、Mapper 对应如下：
 
 | 列名 | 类型建议 | 说明 |
 |---|---|---|
@@ -50,7 +56,7 @@ library-manage-frontend/  # Vue 3 + Element Plus 前端
 | `publisher` | VARCHAR | 出版社，非空 |
 | `publish_time` | DATE / DATETIME | 出版时间 |
 
-> 以上仅为字段说明，不是可直接执行的建表脚本；README 不虚构 SQL 文件。
+> 以上字段说明与 `schema.sql` 一致；脚本为参考实现，请在隔离库验证后再用于其他环境。
 
 ## 配置与启动
 
@@ -93,7 +99,7 @@ npm run build
 ## 安全说明与已知限制
 
 - 项目没有引入 Spring Security，接口无鉴权，仅适合本地课程演示，不应直接部署到公网。
-- 没有建表 SQL、没有数据库迁移工具；数据库需要手工创建。
+- `schema.sql` 为参考建表脚本，根据实体与 Mapper 整理，未在原开发库执行验证。
 - 真实数据库口令只存在于本地 `application.yml`（已被 `.gitignore` 排除），仓库只提供 `application-example.yml`。
 - 前端依赖与静态资源均为公开库文件，不含个人信息。
 
@@ -101,4 +107,5 @@ npm run build
 
 - 恢复此前被过度剔除的文件：`mvnw`、`mvnw.cmd`、`.mvn/wrapper/maven-wrapper.properties`、`static/js/axios.min.js`、`static/js/vue.esm-browser.js`，修复 `user.html` 引用缺失资源导致页面不可用的问题。
 - 新增 `README.md` 与 `application-example.yml`；`.gitignore` 增加示例配置例外。
+- 新增 `src/main/resources/schema.sql` 参考建表脚本（未在原库执行验证）。
 - 未修改业务代码，未升级依赖大版本，未提交或推送远程。
