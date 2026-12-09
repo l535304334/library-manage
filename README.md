@@ -1,0 +1,104 @@
+# 图书管理系统（Library Manage）
+
+一个基于 Spring Boot + MyBatis + Vue 3 的图书管理示例项目，演示单表 CRUD、多条件动态查询、参数校验与前后端分离开发。
+
+## 技术栈
+
+| 层级 | 技术与版本 |
+|---|---|
+| 后端 | Java 17、Spring Boot 3.3.0、MyBatis Spring Boot Starter 3.0.4、Lombok、MySQL 8 |
+| 前端 | Vue 3.5、Vue Router 4.5、Element Plus 2.9、Axios、Vite 6.x |
+| 页面 | `src/main/resources/static/user.html`（内嵌 Vue 3 + Axios 的单页示例） |
+| 测试 | Spring Boot Test（上下文加载） |
+
+## 功能
+
+- 图书新增、修改、删除、列表查询
+- 按书名 / 作者 / 出版社 / 最低价格组合查询
+- 服务端参数校验（书名、作者、出版社非空，价格非负）
+- `GET /page/table` 返回服务端渲染的图书表格页
+- `GET /user.html` 提供基于本地 Vue/Axios 的前端示例页
+
+## 目录结构
+
+```text
+src/main/java/com/ncu/library/
+  common/      # 统一响应、CORS、全局异常
+  controller/  # BookController（REST）与 BookPageController（表格页）
+  mapper/      # BookMapper
+  pojo/        # Book 实体
+  service/     # 业务接口与实现
+src/main/resources/
+  mapper/BookMapper.xml
+  static/user.html
+  static/js/axios.min.js
+  static/js/vue.esm-browser.js
+  application-example.yml
+library-manage-frontend/  # Vue 3 + Element Plus 前端
+```
+
+## 数据库准备
+
+项目**未附带建表 SQL**。请先创建数据库（默认库名 `library`，字符集 `utf8mb4`），并创建 `book` 表。表字段与实体、Mapper 对应如下：
+
+| 列名 | 类型建议 | 说明 |
+|---|---|---|
+| `book_id` | INT，主键自增 | 图书号 |
+| `book_name` | VARCHAR | 图书名，非空 |
+| `author` | VARCHAR | 作者，非空 |
+| `price` | DECIMAL(10,2) | 价格，非负 |
+| `publisher` | VARCHAR | 出版社，非空 |
+| `publish_time` | DATE / DATETIME | 出版时间 |
+
+> 以上仅为字段说明，不是可直接执行的建表脚本；README 不虚构 SQL 文件。
+
+## 配置与启动
+
+```bash
+# 1. 生成后端配置
+cp src/main/resources/application-example.yml src/main/resources/application.yml
+# 在 application.yml 中填写 DB_PASSWORD（必要时覆盖 DB_URL / DB_USERNAME）
+
+# 2. 启动后端 → http://localhost:8080
+./mvnw spring-boot:run
+
+# 3. 启动前端 → http://localhost:5173
+cd library-manage-frontend
+npm install
+npm run dev
+```
+
+可直接访问：
+
+- `http://localhost:8080/user.html`：单页示例（依赖已恢复的 `static/js/vue.esm-browser.js` 与 `axios.min.js`）
+- `http://localhost:8080/page/table`：服务端渲染表格
+- `http://localhost:8080/book/list`：图书列表 JSON
+
+前端开发服务器把 `/book` 代理到 `http://localhost:8080`。
+
+## 测试与构建
+
+```bash
+# 后端（上下文加载测试需要本机 MySQL 与可用的 application.yml）
+./mvnw test
+
+# 前端
+cd library-manage-frontend
+npm ci
+npm run build
+```
+
+本次维护分支实测：后端 `mvn compile` 通过；前端 `npm ci` 与 `npm run build` 通过。后端测试因本机未启动 MySQL 未执行。
+
+## 安全说明与已知限制
+
+- 项目没有引入 Spring Security，接口无鉴权，仅适合本地课程演示，不应直接部署到公网。
+- 没有建表 SQL、没有数据库迁移工具；数据库需要手工创建。
+- 真实数据库口令只存在于本地 `application.yml`（已被 `.gitignore` 排除），仓库只提供 `application-example.yml`。
+- 前端依赖与静态资源均为公开库文件，不含个人信息。
+
+## 本次治理（2026-12-09）
+
+- 恢复此前被过度剔除的文件：`mvnw`、`mvnw.cmd`、`.mvn/wrapper/maven-wrapper.properties`、`static/js/axios.min.js`、`static/js/vue.esm-browser.js`，修复 `user.html` 引用缺失资源导致页面不可用的问题。
+- 新增 `README.md` 与 `application-example.yml`；`.gitignore` 增加示例配置例外。
+- 未修改业务代码，未升级依赖大版本，未提交或推送远程。

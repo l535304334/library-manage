@@ -65,4 +65,7 @@ __pycache__/
 .pytest_cache/
 /node_modules/
 /generate_report.py
+
+# 真实本地配置不入库；示例配置可以入库
 /src/main/resources/application.yml
+!/src/main/resources/application-example.yml
