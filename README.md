@@ -142,3 +142,5 @@ npm run build
 ## 许可证
 
 本仓库暂未提供 `LICENSE` 文件，默认保留所有权利（All Rights Reserved）。未经作者许可，不得复制、分发或用于商业用途；本项目仅适合课程展示与本地演示，不应表述为可直接部署的生产级系统。许可证策略待作者最终确认。
+
+第三方组件的许可与版权声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
